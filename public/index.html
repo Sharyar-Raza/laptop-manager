@@ -1,0 +1,786 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Sales & Repair Management</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<!-- PRINT FRAME (invisible iframe for isolated printing) -->
+<iframe id="printFrame" style="display:none;position:fixed;left:-9999px;top:-9999px;width:0;height:0" title="print"></iframe>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:linear-gradient(135deg,#667eea,#764ba2);min-height:100vh;padding:20px}
+#loginOverlay{position:fixed;inset:0;background:linear-gradient(135deg,#667eea,#764ba2);display:flex;align-items:center;justify-content:center;z-index:9999}
+.login-card{background:#fff;padding:36px;border-radius:16px;width:100%;max-width:380px;text-align:center}
+.login-card h2{margin-bottom:6px;font-size:20px;color:#111}
+.login-card p{color:#6b7280;font-size:13px;margin-bottom:20px}
+.login-card input{width:100%;padding:11px 14px;margin:6px 0;border:1.5px solid #e5e7eb;border-radius:8px;font-size:14px;outline:none}
+.login-card input:focus{border-color:#2563eb}
+.err-msg{color:#ef4444;font-size:12px;margin-top:6px;min-height:18px}
+#dashboard{display:none}
+.container{max-width:1400px;margin:0 auto}
+.header{background:#fff;border-radius:14px;padding:18px 24px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.header h1{font-size:20px;color:#111;display:flex;align-items:center;gap:8px}
+.header h1 i{color:#2563eb;font-size:22px}
+.header-right{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.clock{color:#6b7280;font-size:12px;font-weight:500}
+.btn{padding:9px 16px;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all .15s}
+.btn:hover{opacity:.88;transform:translateY(-1px)}
+.btn-primary{background:#2563eb;color:#fff}
+.btn-success{background:#10b981;color:#fff}
+.btn-warning{background:#f59e0b;color:#fff}
+.btn-danger{background:#ef4444;color:#fff}
+.btn-gray{background:#f3f4f6;color:#374151}
+.btn-full{width:100%}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:18px}
+.stat-card{background:#fff;border-radius:12px;padding:18px;position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px}
+.stat-card.blue::before{background:#2563eb}
+.stat-card.orange::before{background:#f59e0b}
+.stat-card.green::before{background:#10b981}
+.stat-card.purple::before{background:#8b5cf6}
+.stat-label{color:#6b7280;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.stat-value{font-size:26px;font-weight:700;color:#111}
+.revenue-tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.rtab{padding:6px 14px;border-radius:6px;border:1.5px solid #e5e7eb;background:#fff;font-size:12px;font-weight:600;cursor:pointer;color:#6b7280}
+.rtab.active{background:#2563eb;border-color:#2563eb;color:#fff}
+.brand-section{background:#fff;border-radius:12px;padding:20px;margin-bottom:18px}
+.brand-section h3{font-size:16px;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:8px;color:#111}
+.brand-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.brand-item{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;padding:14px;border-radius:10px;display:flex;justify-content:space-between;align-items:center}
+.brand-count{background:rgba(255,255,255,.3);padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600}
+.main-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px}
+@media(max-width:768px){.main-grid{grid-template-columns:1fr}}
+.card{background:#fff;border-radius:12px;padding:20px}
+.card h3{font-size:15px;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:8px;color:#111;padding-bottom:10px;border-bottom:1.5px solid #f3f4f6}
+.card h3 i{color:#2563eb}
+.form-group{margin-bottom:12px}
+.form-group label{display:block;font-size:12px;font-weight:600;color:#374151;margin-bottom:4px}
+.form-group input,.form-group select{width:100%;padding:9px 12px;border:1.5px solid #e5e7eb;border-radius:8px;font-size:13px;outline:none;font-family:inherit}
+.form-group input:focus,.form-group select:focus{border-color:#2563eb}
+.form-group input.required-err{border-color:#ef4444 !important}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.item-list{max-height:280px;overflow-y:auto}
+.item-list::-webkit-scrollbar{width:5px}
+.item-list::-webkit-scrollbar-track{background:#f3f4f6;border-radius:10px}
+.item-list::-webkit-scrollbar-thumb{background:#d1d5db;border-radius:10px}
+.list-item{padding:10px 0;border-bottom:1px solid #f3f4f6;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.list-item:last-child{border-bottom:none}
+.item-info strong{color:#111;font-size:13px;display:block}
+.item-info small{color:#6b7280;font-size:11px;display:block}
+.badge{padding:3px 8px;border-radius:5px;font-size:10px;font-weight:700;text-transform:uppercase}
+.badge-pending{background:#fef3c7;color:#92400e}
+.badge-returned{background:#dbeafe;color:#1e40af}
+.toast{position:fixed;top:20px;right:20px;padding:12px 20px;border-radius:10px;color:#fff;font-weight:600;z-index:99999;display:none;box-shadow:0 4px 12px rgba(0,0,0,.15);animation:slideIn .3s ease}
+@keyframes slideIn{from{transform:translateX(300px);opacity:0}to{transform:translateX(0);opacity:1}}
+.toast.success{background:#10b981}
+.toast.error{background:#ef4444}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:9998;padding:20px}
+.modal-box{background:#fff;padding:28px;border-radius:16px;max-width:400px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.receipt{font-family:'Courier New',monospace;border:2px dashed #d1d5db;padding:18px;border-radius:8px;margin-bottom:14px}
+.receipt h2{text-align:center;margin-bottom:12px;font-size:16px}
+.r-hr{border:none;border-top:1px dashed #d1d5db;margin:10px 0}
+.r-row{display:flex;justify-content:space-between;margin:7px 0;font-size:13px}
+.r-total{font-size:16px;font-weight:700;margin-top:10px}
+.empty{text-align:center;padding:24px;color:#9ca3af;font-size:13px}
+
+/* ===== CSV IMPORT MODAL ===== */
+.import-drop{border:2px dashed #d1d5db;border-radius:10px;padding:28px;text-align:center;cursor:pointer;transition:all .2s;margin-bottom:12px}
+.import-drop:hover,.import-drop.drag-over{border-color:#2563eb;background:#eff6ff}
+.import-drop i{font-size:32px;color:#9ca3af;display:block;margin-bottom:8px}
+.import-drop p{font-size:13px;color:#6b7280}
+.import-preview{font-size:12px;color:#374151;background:#f9fafb;border-radius:8px;padding:10px;max-height:160px;overflow-y:auto;margin-bottom:12px;display:none}
+.import-preview table{width:100%;border-collapse:collapse}
+.import-preview th{background:#e5e7eb;padding:4px 8px;text-align:left}
+.import-preview td{padding:4px 8px;border-bottom:1px solid #f3f4f6}
+
+/* no main-page print styles needed — iframe handles printing */
+</style>
+</head>
+<body>
+
+<!-- Login -->
+<div id="loginOverlay">
+  <div class="login-card">
+    <h2>👋 Welcome</h2>
+    <p>Enter your name and password to continue</p>
+    <input type="text" id="loginName" placeholder="Enter your name (e.g., Ali, Sara)" onkeydown="if(event.key==='Enter')handleLogin()">
+    <input type="password" id="loginPass" placeholder="Enter password" onkeydown="if(event.key==='Enter')handleLogin()">
+    <div class="err-msg" id="loginErr"></div>
+    <button class="btn btn-primary btn-full" style="margin-top:12px" onclick="handleLogin()">Open Dashboard</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="toast"></div>
+
+<!-- Dashboard -->
+<div id="dashboard">
+  <div class="container">
+
+    <div class="header">
+      <h1 id="companyHeading"><i class="ti ti-building-store"></i> Dashboard</h1>
+      <div class="header-right">
+        <span class="clock" id="clock"></span>
+        <button class="btn btn-gray" onclick="openImportModal()"><i class="ti ti-file-import"></i> Import CSV</button>
+        <button class="btn btn-gray" onclick="exportCSV()"><i class="ti ti-file-export"></i> Export CSV</button>
+        <button class="btn btn-danger" style="padding:8px 14px" onclick="logout()"><i class="ti ti-logout"></i> Logout</button>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid" id="statsGrid"></div>
+
+    <!-- Brand Inventory -->
+    <div class="brand-section">
+      <h3><i class="ti ti-tags"></i> Inventory by Brand (Prefix)</h3>
+      <div class="brand-grid" id="brandGrid"></div>
+    </div>
+
+    <!-- Main Grid -->
+    <div class="main-grid">
+
+      <!-- Add Stock -->
+      <div class="card">
+        <h3><i class="ti ti-square-plus"></i> Add New Stock</h3>
+        <div class="form-group">
+          <label>Brand & Model <span style="color:#ef4444">*</span></label>
+          <input id="addModel" type="text" placeholder="Dell Latitude 5490 / HP Elitebook 840" oninput="autoFillPrefix(this.value)">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Serial Prefix <span style="color:#ef4444">*</span> <span id="prefixHint" style="color:#10b981;font-size:10px;font-weight:400"></span></label>
+            <input id="addSerial" type="text" placeholder="Auto-fills from brand name">
+          </div>
+          <div class="form-group">
+            <label>Quantity <span style="color:#ef4444">*</span></label>
+            <input id="addQty" type="number" min="1" value="1">
+          </div>
+        </div>
+        <button class="btn btn-primary btn-full" onclick="addStock()">
+          <i class="ti ti-plus"></i> Add to Warehouse
+        </button>
+      </div>
+
+      <!-- Repair Outtake -->
+      <div class="card">
+        <h3><i class="ti ti-tool"></i> Repair Outtake</h3>
+        <div class="form-group">
+          <label>Select Model <span style="color:#ef4444">*</span></label>
+          <select id="repairModel"></select>
+        </div>
+        <div class="form-group">
+          <label>Issue Description <span style="color:#ef4444">*</span></label>
+          <input id="repairIssue" type="text" placeholder="No Display / Broken Screen">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Technician <span style="color:#ef4444">*</span></label>
+            <input id="repairTech" type="text" placeholder="Sajid">
+          </div>
+          <div class="form-group" style="display:flex;align-items:flex-end">
+            <button class="btn btn-warning btn-full" onclick="addRepair()">
+              <i class="ti ti-tool"></i> Move to Repair
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Repair Intake -->
+      <div class="card">
+        <h3><i class="ti ti-arrow-bar-to-down"></i> Repair Intake</h3>
+        <div class="form-group">
+          <label>Select Repair <span style="color:#ef4444">*</span></label>
+          <select id="outtakeRepairSelect" onchange="fillOuttakeDetails()"></select>
+        </div>
+        <div class="form-group">
+          <label>Technician</label>
+          <input id="outtakeTech" type="text" placeholder="Technician naam" readonly style="background:#f9fafb;color:#6b7280">
+        </div>
+        <div class="form-group">
+          <label>Issue</label>
+          <input id="outtakeIssue" type="text" placeholder="Issue" readonly style="background:#f9fafb;color:#6b7280">
+        </div>
+        <button class="btn btn-primary btn-full" onclick="doOuttake()">
+          <i class="ti ti-check"></i> Mark as Returned
+        </button>
+      </div>
+
+      <!-- Repair Outtake Log -->
+      <div class="card">
+        <h3><i class="ti ti-clipboard-check"></i> Repair Outtake Log</h3>
+        <div class="item-list" id="outtakeLog"></div>
+      </div>
+
+      <!-- Sales Terminal -->
+      <div class="card">
+        <h3><i class="ti ti-shopping-cart"></i> Sales Terminal</h3>
+        <div class="form-group">
+          <label>Select Model <span style="color:#ef4444">*</span></label>
+          <select id="saleModel"></select>
+        </div>
+        <div class="form-group">
+          <label>Customer Name</label>
+          <input id="saleCustomer" type="text" placeholder="Customer Name">
+        </div>
+        <div class="form-group">
+          <label>Quantity</label>
+          <input id="saleQty" type="number" min="1" value="1">
+        </div>
+        <button class="btn btn-success btn-full" onclick="makeSale()">
+          <i class="ti ti-check"></i> Confirm Sale
+        </button>
+      </div>
+
+      <!-- Active Repairs -->
+      <div class="card">
+        <h3><i class="ti ti-list-check"></i> Active Repairs</h3>
+        <div class="item-list" id="repairList"></div>
+      </div>
+
+      <!-- Recent Sales -->
+      <div class="card">
+        <h3><i class="ti ti-history"></i> Recent Sales</h3>
+        <div class="item-list" id="salesHistory"></div>
+      </div>
+
+      <!-- Activity Log -->
+      <div class="card">
+        <h3><i class="ti ti-clipboard-list"></i> Activity Log</h3>
+        <div class="item-list" id="activityLog"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Receipt Modal -->
+<div id="receiptModal" class="modal">
+  <div class="modal-box">
+    <div class="receipt" id="receiptContent"></div>
+    <button class="btn btn-primary btn-full" onclick="doPrint('receipt')">
+      <i class="ti ti-printer"></i> Print Receipt
+    </button>
+    <button class="btn btn-gray btn-full" style="margin-top:8px" onclick="closeModal('receiptModal')">Close</button>
+  </div>
+</div>
+
+<!-- Repair Slip Modal -->
+<div id="repairSlipModal" class="modal">
+  <div class="modal-box">
+    <div class="receipt" id="repairSlipContent"></div>
+    <button class="btn btn-warning btn-full" onclick="doPrint('repairSlip')">
+      <i class="ti ti-printer"></i> Print Repair Slip
+    </button>
+    <button class="btn btn-gray btn-full" style="margin-top:8px" onclick="closeModal('repairSlipModal')">Close</button>
+  </div>
+</div>
+
+<!-- CSV Import Modal -->
+<div id="importModal" class="modal">
+  <div class="modal-box" style="max-width:520px">
+    <h3 style="font-size:16px;font-weight:700;margin-bottom:4px;color:#111"><i class="ti ti-file-import" style="color:#2563eb"></i> Import CSV Data</h3>
+    <p style="font-size:12px;color:#6b7280;margin-bottom:16px">
+      CSV must include the following columns:<br>
+      <b>Type, Model, Serial, Customer/Technician, Issue, Qty, Amount, Status, Date</b><br>
+      <span style="color:#10b981">Type = Stock / Sale / Repair</span>
+    </p>
+    <div class="import-drop" id="importDrop" onclick="document.getElementById('csvFileInput').click()">
+      <i class="ti ti-upload"></i>
+      <p>Click here or drop a CSV file</p>
+      <input type="file" id="csvFileInput" accept=".csv" style="display:none" onchange="handleCSVFile(this.files[0])">
+    </div>
+    <div class="import-preview" id="importPreview"></div>
+    <div id="importSummary" style="font-size:12px;color:#374151;margin-bottom:12px;display:none"></div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-success" id="importConfirmBtn" style="display:none;flex:1" onclick="confirmImport()">
+        <i class="ti ti-check"></i> Import Data
+      </button>
+      <button class="btn btn-gray" style="flex:1" onclick="closeModal('importModal');resetImport()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- printArea removed — using iframe instead -->
+
+<script>
+const API = 'http://localhost:3000/api';
+let currentCompany = "";
+let currentEmail   = "";
+let pendingImportFile = null;
+
+// ==================== KNOWN BRAND PREFIX MAP ====================
+const BRAND_MAP = {
+  dell:'DELL', hp:'HP', hewlett:'HP',
+  lenovo:'LNV', thinkpad:'LNV', ideapad:'LNV',
+  apple:'APL', mac:'APL', macbook:'APL',
+  asus:'ASUS', acer:'ACER', msi:'MSI',
+  toshiba:'TSB', sony:'SONY', samsung:'SMSG',
+  lg:'LG', fujitsu:'FJT', panasonic:'PAN',
+  microsoft:'MSFT', surface:'MSFT',
+  huawei:'HWI', xiaomi:'XMI', razer:'RZR',
+  alienware:'DELL', compaq:'HP'
+};
+
+function detectPrefix(modelName){
+  if(!modelName) return '';
+  const first = modelName.trim().split(/\s+/)[0].toLowerCase();
+  if(BRAND_MAP[first]) return BRAND_MAP[first];
+  for(const [key,val] of Object.entries(BRAND_MAP)){
+    if(first.startsWith(key)||key.startsWith(first)) return val;
+  }
+  return first.toUpperCase().slice(0,5);
+}
+
+function autoFillPrefix(val){
+  const prefix = detectPrefix(val);
+  const serialEl = document.getElementById('addSerial');
+  const hintEl   = document.getElementById('prefixHint');
+  if(prefix){ serialEl.value=prefix; hintEl.textContent='✓ auto-detected'; }
+  else { hintEl.textContent=''; }
+}
+
+// ==================== API HELPER ====================
+async function api(method, endpoint, body){
+  const opts = { method, headers:{'Content-Type':'application/json'} };
+  if(body) opts.body = JSON.stringify(body);
+  const res = await fetch(API + endpoint, opts);
+  const data = await res.json();
+  if(!res.ok) throw new Error(data.error || 'Server error');
+  return data;
+}
+
+// ==================== LOGIN ====================
+function handleLogin(){
+  const name = document.getElementById('loginName').value.trim();
+  const pass = document.getElementById('loginPass').value;
+  const errEl = document.getElementById('loginErr');
+  errEl.textContent = "";
+  if(!name || name.length < 2){ 
+    errEl.textContent="Name must be at least 2 characters."; 
+    return; 
+  }
+  if(pass !== "13579"){ 
+    errEl.textContent="Incorrect password. Please try again."; 
+    return; 
+  }
+  currentCompany = name.charAt(0).toUpperCase() + name.slice(1);
+  currentEmail = name.toLowerCase();
+  localStorage.setItem("userName", name);
+  document.getElementById('loginOverlay').style.display='none';
+  document.getElementById('dashboard').style.display='block';
+  document.getElementById('companyHeading').innerHTML=`<i class="ti ti-building-store"></i> ${currentCompany} Dashboard`;
+  showToast("Welcome, "+currentCompany+"!");
+  render();
+}
+
+function logout(){
+  currentCompany=""; currentEmail="";
+  localStorage.removeItem("userName");
+  document.getElementById('loginOverlay').style.display='flex';
+  document.getElementById('dashboard').style.display='none';
+  document.getElementById('loginName').value='';
+  document.getElementById('loginPass').value='';
+  document.getElementById('loginErr').textContent='';
+}
+
+// ==================== CLOCK ====================
+function updateClock(){ document.getElementById('clock').textContent=new Date().toLocaleString('en-PK'); }
+setInterval(updateClock,1000); updateClock();
+
+// ==================== TOAST ====================
+function showToast(msg,type='success'){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className="toast "+type; t.style.display='block';
+  setTimeout(()=>{ t.style.display='none'; },3200);
+}
+
+// ==================== MODALS ====================
+function closeModal(id){ document.getElementById(id).style.display='none'; }
+
+// ==================== RENDER ====================
+async function render(){
+  let d;
+  try{
+    d = await api('GET', '/dashboard');
+  } catch(e){
+    showToast('Failed to load data from server: '+e.message,'error');
+    return;
+  }
+
+  // --- Stats ---
+  // Server stock: har row ek item hai, group karke count
+  const stockByModel = {};
+  d.stock.forEach(item=>{
+    stockByModel[item.model] = (stockByModel[item.model]||0) + 1;
+  });
+  const totalStockUnits = d.stock.length;
+  const pendingRepairs  = d.repairs.filter(r=>r.status==='pending').length;
+  const totalSoldUnits  = d.sales.length;
+
+  document.getElementById('statsGrid').innerHTML=`
+    <div class="stat-card blue"><div class="stat-label">Stock Units</div><div class="stat-value">${totalStockUnits}</div></div>
+    <div class="stat-card orange"><div class="stat-label">In Repair</div><div class="stat-value">${pendingRepairs}</div></div>
+    <div class="stat-card green"><div class="stat-label">Items Sold</div><div class="stat-value">${totalSoldUnits}</div></div>
+  `;
+
+  // --- Brand Grid ---
+  const brands={};
+  d.stock.forEach(item=>{
+    const prefix=(item.serial_number||detectPrefix(item.model)||item.model.split(' ')[0]).replace(/-.*$/,'').toUpperCase();
+    brands[prefix]=(brands[prefix]||0)+1;
+  });
+  const repairBrands={};
+  d.repairs.filter(r=>r.status==='pending').forEach(r=>{
+    const prefix=(r.serial_number||detectPrefix(r.model)||r.model.split(' ')[0]).replace(/-.*$/,'').toUpperCase();
+    repairBrands[prefix]=(repairBrands[prefix]||0)+1;
+  });
+
+  document.getElementById('brandGrid').innerHTML=Object.keys(brands).length
+    ? Object.entries(brands).map(([n,c])=>{
+        const rep=repairBrands[n]||0;
+        return `<div class="brand-item">
+          <div>
+            <div style="font-weight:700;font-size:14px">${n}</div>
+            ${rep>0?`<div style="font-size:10px;opacity:.8">${rep} in repair</div>`:''}
+          </div>
+          <span class="brand-count">${c} Units</span>
+        </div>`;
+      }).join('')
+    : '<div class="empty">No stock yet</div>';
+
+  // --- Model dropdowns ---
+  const models=[...new Set(d.stock.map(s=>s.model))];
+  const opts=models.length
+    ? models.map(m=>`<option value="${m}">${m}</option>`).join('')
+    : '<option value="">No Stock Available</option>';
+  document.getElementById('repairModel').innerHTML=opts;
+  document.getElementById('saleModel').innerHTML=opts;
+
+  // --- Repair Intake dropdown (pending repairs) ---
+  const pendingReps=d.repairs.filter(r=>r.status==='pending');
+  const outtakeOpts=pendingReps.length
+    ? pendingReps.map(r=>`<option value="${r.id}">${r.model} — ${r.issue} (${r.technician||'N/A'})</option>`).join('')
+    : '<option value="">No pending repairs</option>';
+  const outtakeSel=document.getElementById('outtakeRepairSelect');
+  if(outtakeSel){
+    outtakeSel.innerHTML=outtakeOpts;
+    // store repairs globally for fillOuttakeDetails
+    window._pendingRepairs = pendingReps;
+    fillOuttakeDetails();
+  }
+
+  // --- Repair Outtake Log (returned repairs) ---
+  const returnedReps=d.repairs.filter(r=>r.status==='fixed');
+  document.getElementById('outtakeLog').innerHTML=returnedReps.length
+    ? [...returnedReps].reverse().map(r=>`
+        <div class="list-item">
+          <div class="item-info">
+            <strong>${r.model} <span style="background:#dbeafe;color:#1e40af;padding:1px 6px;border-radius:4px;font-size:10px;font-weight:700">${r.serial_number||''}</span></strong>
+            <small>${r.issue} &mdash; <b>${r.technician||'N/A'}</b></small>
+            <small style="color:#9ca3af">Returned: ${r.fixed_at ? new Date(r.fixed_at).toLocaleDateString() : 'N/A'}</small>
+          </div>
+          <span class="badge badge-fixed" style="align-self:center">returned</span>
+        </div>`).join('')
+    : '<div class="empty">No returned repairs</div>';
+
+  // --- Active Repairs list ---
+  document.getElementById('repairList').innerHTML=d.repairs.length
+    ? [...d.repairs].reverse().map(r=>`
+        <div class="list-item">
+          <div class="item-info">
+            <strong>${r.model} <span style="background:#e0e7ff;color:#3730a3;padding:1px 6px;border-radius:4px;font-size:10px;font-weight:700">${r.serial_number||''}</span></strong>
+            <small>${r.issue} &mdash; <b>${r.technician||'N/A'}</b></small>
+            <small style="color:#9ca3af">${new Date(r.created_at).toLocaleDateString()}</small>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end">
+            <span class="badge badge-${r.status}">${r.status}</span>
+            ${r.status==='pending'?`<button class="btn btn-success" style="padding:4px 10px;font-size:11px" onclick="markFixed(${r.id})"><i class="ti ti-check"></i> Fixed</button>`:''}
+          </div>
+        </div>`).join('')
+    : '<div class="empty">No repairs yet</div>';
+
+  // --- Recent Sales ---
+  document.getElementById('salesHistory').innerHTML=d.sales.length
+    ? [...d.sales].reverse().slice(0,10).map(s=>`
+        <div class="list-item">
+          <div class="item-info">
+            <strong>${s.model} <span style="background:#dcfce7;color:#166534;padding:1px 6px;border-radius:4px;font-size:10px;font-weight:700">${s.serial_number||''}</span></strong>
+            <small>${s.customer_name||'Walk-in'}</small>
+          </div>
+          <div style="text-align:right">
+            <small style="display:block;color:#9ca3af">${new Date(s.sale_date).toLocaleDateString()}</small>
+          </div>
+        </div>`).join('')
+    : '<div class="empty">No sales yet</div>';
+
+  // --- Activity Log ---
+  document.getElementById('activityLog').innerHTML=d.logs.length
+    ? [...d.logs].reverse().slice(0,12).map(l=>`
+        <div class="list-item">
+          <div class="item-info">
+            <strong>${l.action}</strong>
+            <small>${l.details}</small>
+            <small style="color:#9ca3af">${new Date(l.created_at).toLocaleString()}</small>
+          </div>
+        </div>`).join('')
+    : '<div class="empty">No activity yet</div>';
+}
+
+// ==================== REQUIRED FIELD HELPER ====================
+function requireField(id,msg){
+  const el=document.getElementById(id);
+  if(!el.value.trim()){
+    el.classList.add('required-err');
+    el.addEventListener('input',()=>el.classList.remove('required-err'),{once:true});
+    showToast(msg,'error'); el.focus(); return false;
+  }
+  return true;
+}
+
+// ==================== ADD STOCK ====================
+async function addStock(){
+  if(!requireField('addModel','Model name compulsory hai')) return;
+  if(!requireField('addSerial','Serial Prefix compulsory hai')) return;
+  const model        = document.getElementById('addModel').value.trim();
+  const serial_prefix= document.getElementById('addSerial').value.trim().toUpperCase();
+  const quantity     = parseInt(document.getElementById('addQty').value)||1;
+  try{
+    const res = await api('POST','/stock',{model, serial_prefix, quantity});
+    showToast(`${quantity}x ${model} [${serial_prefix}] added to warehouse`);
+    document.getElementById('addModel').value='';
+    document.getElementById('addSerial').value='';
+    document.getElementById('addQty').value=1;
+    document.getElementById('prefixHint').textContent='';
+    render();
+  } catch(e){ showToast(e.message,'error'); }
+}
+
+// ==================== REPAIR OUTTAKE (jo Repair Intake se aya) ====================
+function fillOuttakeDetails(){
+  const sel=document.getElementById('outtakeRepairSelect');
+  if(!sel||!window._pendingRepairs) return;
+  const repId=parseInt(sel.value);
+  const rep=window._pendingRepairs.find(r=>r.id===repId);
+  document.getElementById('outtakeTech').value=rep?rep.technician||'':'';
+  document.getElementById('outtakeIssue').value=rep?rep.issue||'':'';
+}
+
+async function doOuttake(){
+  const sel=document.getElementById('outtakeRepairSelect');
+  if(!sel||!sel.value){ showToast('No repair selected','error'); return; }
+  const repId=sel.value;
+  const rep=window._pendingRepairs&&window._pendingRepairs.find(r=>r.id===parseInt(repId));
+  try{
+    await api('PUT',`/repairs/${repId}/fix`);
+    showToast(`${rep?rep.model:'Item'} returned — added back to stock!`);
+    render();
+  } catch(e){ showToast(e.message,'error'); }
+}
+
+// ==================== REPAIR OUTTAKE (Move to Repair) ====================
+async function addRepair(){
+  const model=document.getElementById('repairModel').value;
+  if(!model||model==='No Stock Available'){ showToast('Please add stock first','error'); return; }
+  if(!requireField('repairIssue','Issue description compulsory hai')) return;
+  if(!requireField('repairTech','Technician ka naam compulsory hai')) return;
+  const issue      = document.getElementById('repairIssue').value.trim();
+  const technician = document.getElementById('repairTech').value.trim();
+  try{
+    const res = await api('POST','/repairs',{model, issue, technician});
+    const item = res.item;
+    showToast(`${model} moved to repair`);
+    document.getElementById('repairIssue').value='';
+    document.getElementById('repairTech').value='';
+    const serial = item.serial_number||detectPrefix(model)||model.split(' ')[0];
+    buildRepairSlip(String(item.id),model,issue,technician,serial,new Date().toISOString());
+    document.getElementById('repairSlipModal').style.display='flex';
+    render();
+  } catch(e){ showToast(e.message,'error'); }
+}
+
+async function markFixed(repairId){
+  try{
+    await api('PUT',`/repairs/${repairId}/fix`);
+    showToast('Repair fix ho gaya!');
+    render();
+  } catch(e){ showToast(e.message,'error'); }
+}
+
+// ==================== SALE ====================
+async function makeSale(){
+  const model    = document.getElementById('saleModel').value;
+  const customer_name = document.getElementById('saleCustomer').value.trim()||'Walk-in';
+  const quantity = parseInt(document.getElementById('saleQty').value)||1;
+  if(!model||model==='No Stock Available'){ showToast('Please add stock first','error'); return; }
+  try{
+    const res = await api('POST','/sales',{model, customer_name, quantity, price:0});
+    const items = res.items;
+    const serial = items[0]?items[0].serial_number:'';
+    showToast(`${quantity}x ${model} sale ho gaya!`);
+    buildReceipt(model, customer_name, quantity, 0, serial);
+    document.getElementById('receiptModal').style.display='flex';
+    document.getElementById('saleCustomer').value='';
+    document.getElementById('saleQty').value=1;
+    render();
+  } catch(e){ showToast(e.message,'error'); }
+}
+
+// ==================== IFRAME PRINT ENGINE ====================
+function doPrint(type){
+  const html = type==='receipt' ? window._printReceiptHTML : window._printSlipHTML;
+  if(!html){ showToast('Nothing to print','error'); return; }
+  const frame=document.getElementById('printFrame');
+  const doc=frame.contentDocument||frame.contentWindow.document;
+  doc.open();
+  doc.write(`<!DOCTYPE html><html><head><meta charset="UTF-8">
+<style>
+@page{size:80mm auto;margin:6mm}
+*{box-sizing:border-box;margin:0;padding:0;color:#000}
+body{font-family:'Courier New',monospace;font-size:12px;background:#fff;width:80mm}
+h2{text-align:center;font-size:14px;margin-bottom:6px}
+.sub{text-align:center;font-size:11px;color:#555;margin-bottom:10px}
+hr{border:none;border-top:1px dashed #000;margin:8px 0}
+.row{display:flex;justify-content:space-between;margin:5px 0;font-size:12px}
+.row span:last-child{text-align:right;max-width:55%;word-break:break-word}
+.total{font-size:15px;font-weight:700;margin-top:4px}
+.badge{border:1px solid #000;padding:1px 6px;font-size:10px;font-weight:700}
+.foot{text-align:center;font-size:10px;color:#555;margin-top:10px}
+</style></head><body>${html}</body></html>`);
+  doc.close();
+  setTimeout(()=>{frame.contentWindow.focus();frame.contentWindow.print();},300);
+}
+
+// ==================== BUILD RECEIPT ====================
+function buildReceipt(model,customer,qty,price,serial){
+  const dt=new Date();
+  window._printReceiptHTML=`
+    <h2>SALES RECEIPT</h2>
+    <p class="sub">${currentCompany}</p>
+    <hr>
+    <div class="row"><span>Customer:</span><span><b>${customer}</b></span></div>
+    <div class="row"><span>Date:</span><span>${dt.toLocaleDateString('en-PK')}</span></div>
+    <div class="row"><span>Time:</span><span>${dt.toLocaleTimeString('en-PK')}</span></div>
+    <hr>
+    <div class="row"><span>Model:</span><span>${model}</span></div>
+    <div class="row"><span>Serial:</span><span>${serial}</span></div>
+    <div class="row"><span>Qty:</span><span>x${qty}</span></div>
+    <hr>
+    <p class="foot">Thank you for your purchase</p>`;
+  document.getElementById('receiptContent').innerHTML=`
+    <h2>SALES RECEIPT</h2><hr class="r-hr">
+    <div class="r-row"><span>Company:</span><span><b>${currentCompany}</b></span></div>
+    <div class="r-row"><span>Customer:</span><span><b>${customer}</b></span></div>
+    <div class="r-row"><span>Date:</span><span>${dt.toLocaleDateString('en-PK')}</span></div>
+    <div class="r-row"><span>Time:</span><span>${dt.toLocaleTimeString('en-PK')}</span></div>
+    <hr class="r-hr">
+    <div class="r-row"><span>Model:</span><span>${model}</span></div>
+    <div class="r-row"><span>Serial:</span><span>${serial}</span></div>
+    <div class="r-row"><span>Qty:</span><span>x${qty}</span></div>
+    <hr class="r-hr">`;
+}
+
+// ==================== BUILD REPAIR SLIP ====================
+function buildRepairSlip(id,model,issue,tech,serial,date){
+  const slipNo=String(id).slice(-6);
+  const dt=new Date(date);
+  window._printSlipHTML=`
+    <h2>REPAIR JOB CARD</h2>
+    <p class="sub">${currentCompany}</p>
+    <hr>
+    <div class="row"><span>Slip #:</span><span><b>${slipNo}</b></span></div>
+    <div class="row"><span>Date:</span><span>${dt.toLocaleDateString('en-PK')}</span></div>
+    <div class="row"><span>Time:</span><span>${dt.toLocaleTimeString('en-PK')}</span></div>
+    <hr>
+    <div class="row"><span>Model:</span><span><b>${model}</b></span></div>
+    <div class="row"><span>Serial:</span><span>${serial}</span></div>
+    <div class="row"><span>Issue:</span><span>${issue}</span></div>
+    <div class="row"><span>Technician:</span><span><b>${tech}</b></span></div>
+    <div class="row"><span>Status:</span><span><span class="badge">PENDING</span></span></div>
+    <hr>
+    <p class="foot">Customer copy — Please keep this slip</p>`;
+  document.getElementById('repairSlipContent').innerHTML=`
+    <h2 style="text-align:center;font-size:15px;margin-bottom:4px">REPAIR JOB CARD</h2>
+    <p style="text-align:center;font-size:11px;color:#666;margin-bottom:12px">${currentCompany}</p>
+    <hr class="r-hr">
+    <div class="r-row"><span>Slip #:</span><span><b>${slipNo}</b></span></div>
+    <div class="r-row"><span>Date:</span><span>${dt.toLocaleDateString('en-PK')}</span></div>
+    <div class="r-row"><span>Time:</span><span>${dt.toLocaleTimeString('en-PK')}</span></div>
+    <hr class="r-hr">
+    <div class="r-row"><span>Model:</span><span><b>${model}</b></span></div>
+    <div class="r-row"><span>Serial:</span><span>${serial}</span></div>
+    <div class="r-row"><span>Issue:</span><span style="max-width:55%;text-align:right">${issue}</span></div>
+    <div class="r-row"><span>Technician:</span><span><b>${tech}</b></span></div>
+    <div class="r-row"><span>Status:</span><span style="background:#fef3c7;color:#92400e;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700">PENDING</span></div>
+    <hr class="r-hr">
+    <p style="text-align:center;font-size:10px;color:#9ca3af;margin-top:8px">Customer copy — Please keep this slip</p>`;
+}
+
+// ==================== CSV EXPORT ====================
+async function exportCSV(){
+  let d;
+  try{ d = await api('GET','/dashboard'); } catch(e){ showToast('Export failed: '+e.message,'error'); return; }
+  const rows=[["Type","Model","Serial","Customer/Technician","Issue","Status","Date"]];
+  d.stock.forEach(s=>  rows.push(["Stock", s.model, s.serial_number||'','','','available', s.created_at]));
+  d.sales.forEach(s=>  rows.push(["Sale",  s.model, s.serial_number||'', s.customer_name,'','sold', s.sale_date]));
+  d.repairs.forEach(r=>rows.push(["Repair",r.model, r.serial_number||'', r.technician||'', r.issue, r.status, r.created_at]));
+  const csv=rows.map(r=>r.map(c=>`"${String(c||'').replace(/"/g,'""')}"`).join(",")).join("\n");
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=currentCompany+'_report_'+new Date().toISOString().slice(0,10)+'.csv';
+  a.click();
+}
+
+// ==================== CSV IMPORT ====================
+function openImportModal(){ resetImport(); document.getElementById('importModal').style.display='flex'; }
+
+function resetImport(){
+  pendingImportFile=null;
+  document.getElementById('csvFileInput').value='';
+  document.getElementById('importPreview').style.display='none';
+  document.getElementById('importPreview').innerHTML='';
+  document.getElementById('importSummary').style.display='none';
+  document.getElementById('importConfirmBtn').style.display='none';
+}
+
+const drop=document.getElementById('importDrop');
+if(drop){
+  drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('drag-over');});
+  drop.addEventListener('dragleave',()=>drop.classList.remove('drag-over'));
+  drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('drag-over');if(e.dataTransfer.files[0])handleCSVFile(e.dataTransfer.files[0]);});
+}
+
+function handleCSVFile(file){
+  if(!file||!file.name.endsWith('.csv')){showToast('Only .csv files are allowed','error');return;}
+  pendingImportFile = file;
+  // Preview
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const lines=e.target.result.trim().split('\n').filter(l=>l.trim()).slice(0,6);
+    const preview=document.getElementById('importPreview');
+    preview.style.display='block';
+    preview.innerHTML=`<table>${lines.map((l,i)=>`<tr>${l.split(',').map(c=>`<${i===0?'th':'td'}>${c.replace(/"/g,'')}</${i===0?'th':'td'}>`).join('')}</tr>`).join('')}</table>`;
+    document.getElementById('importSummary').style.display='block';
+    document.getElementById('importSummary').innerHTML=`<b style="color:#10b981">✓ File ready:</b> ${file.name}`;
+    document.getElementById('importConfirmBtn').style.display='flex';
+  };
+  reader.readAsText(file);
+}
+
+async function confirmImport(){
+  if(!pendingImportFile){showToast('No file selected','error');return;}
+  const formData = new FormData();
+  formData.append('file', pendingImportFile);
+  try{
+    const res = await fetch(API+'/import-csv', {method:'POST', body:formData});
+    const data = await res.json();
+    if(!res.ok) throw new Error(data.error||'Import failed');
+    showToast(`Import complete! ${data.count} records saved`);
+    closeModal('importModal'); resetImport(); render();
+  } catch(e){ showToast(e.message,'error'); }
+}
+</script>
+</body>
+</html>
